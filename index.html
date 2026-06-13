@@ -1,0 +1,1831 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MEZZETTI⁴⁰⁹⁶ · painel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0D0D0F;
+    --bg-2:#141418;
+    --bg-3:#1C1C22;
+    --line:#26262E;
+    --txt:#EDEAE3;
+    --mute:#8A8A93;
+    --accent:#7C6CFF;
+    --accent-soft:rgba(124,108,255,.14);
+    --danger:#FF5C5C;
+    --warn:#FFC56C;
+    --ok:#7CE0A7;
+    --radius:14px;
+    --radius-sm:10px;
+    --t:200ms cubic-bezier(.2,.7,.2,1);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45;min-height:100vh}
+  body{padding-bottom:80px}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{background:none;border:0;cursor:pointer;color:inherit}
+  input,select,textarea{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;width:100%;transition:border-color var(--t)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+  .serif{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400}
+  .mute{color:var(--mute)}
+  .row{display:flex;gap:10px;align-items:center}
+  .grow{flex:1}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:var(--bg-3);font-size:12px;color:var(--mute)}
+  .pill.accent{background:var(--accent-soft);color:var(--accent)}
+  .pill.danger{background:rgba(255,92,92,.14);color:var(--danger)}
+  .pill.warn{background:rgba(255,197,108,.14);color:var(--warn)}
+  .pill.ok{background:rgba(124,224,167,.14);color:var(--ok)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:var(--radius-sm);background:var(--bg-3);transition:background var(--t),transform var(--t)}
+  .btn:hover{background:#22222a}
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.primary:hover{background:#6e5dff}
+  .btn.ghost{background:transparent;border:1px solid var(--line)}
+  .btn.danger{color:var(--danger)}
+  .icon-btn{width:38px;height:38px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:var(--bg-3)}
+  .icon-btn:hover{background:#22222a}
+
+  /* header */
+  header{
+    position:sticky;top:0;z-index:30;
+    background:rgba(13,13,15,.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    padding:14px 18px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .brand{font-weight:700;letter-spacing:.02em;font-size:15px}
+  .brand sup{color:var(--accent);font-weight:600}
+  .brand .dot{color:var(--mute);margin:0 8px}
+  .brand .label{color:var(--mute);font-weight:400}
+
+  /* nav */
+  nav.tabs{
+    position:sticky;top:57px;z-index:25;
+    display:flex;gap:4px;
+    padding:10px 12px;
+    background:rgba(13,13,15,.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    overflow-x:auto;scrollbar-width:none;
+  }
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{
+    padding:8px 14px;border-radius:999px;
+    color:var(--mute);font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;
+    white-space:nowrap;transition:color var(--t),background var(--t);
+  }
+  nav.tabs button.active{color:var(--txt);background:var(--bg-3)}
+  nav.tabs button:hover{color:var(--txt)}
+
+  main{max-width:1100px;margin:0 auto;padding:18px}
+  section.view{display:none;animation:fade .25s ease}
+  section.view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  h2.title{font-size:13px;text-transform:uppercase;letter-spacing:.14em;color:var(--mute);margin:24px 0 12px;font-weight:600}
+  h2.title:first-child{margin-top:6px}
+
+  .card{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .card + .card{margin-top:12px}
+
+  /* HOJE */
+  .ring-wrap{display:flex;flex-direction:column;align-items:center;padding:14px 16px 22px}
+  .ring{position:relative;width:240px;height:240px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:14}
+  .ring .track{stroke:var(--bg-3)}
+  .ring .fill{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset 600ms cubic-bezier(.2,.7,.2,1)}
+  .ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .ring .big{font-size:36px;font-weight:700;letter-spacing:-.02em}
+  .ring .sub{color:var(--mute);font-size:13px;margin-top:2px}
+  .ring .goal{font-family:'Instrument Serif',serif;font-style:italic;color:var(--accent);font-size:18px;margin-top:6px}
+
+  .month-bar{margin-top:18px}
+  .month-bar .track{height:10px;background:var(--bg-3);border-radius:999px;overflow:hidden}
+  .month-bar .fill{height:100%;background:linear-gradient(90deg,var(--accent),#a89cff);transition:width 500ms ease}
+  .month-bar .meta{display:flex;justify-content:space-between;margin-top:8px;color:var(--mute);font-size:13px}
+
+  .day-quote{text-align:center;margin-top:18px;color:var(--mute)}
+  .day-quote .em{color:var(--txt)}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .stat{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+  .stat .label{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+  .stat .val{font-size:22px;font-weight:700;margin-top:4px}
+  .stat .val.danger{color:var(--danger)}
+  .stat .val.warn{color:var(--warn)}
+
+  .followups li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .followups li:last-child{border-bottom:0}
+  .followups .nm{font-weight:600}
+  .followups .meta{color:var(--mute);font-size:12px}
+
+  .alerts{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .alert{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--bg-2);font-size:14px}
+  .alert.danger{border-color:rgba(255,92,92,.4);background:rgba(255,92,92,.08)}
+  .alert.warn{border-color:rgba(255,197,108,.4);background:rgba(255,197,108,.08)}
+
+  .habits li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .habits li:last-child{border-bottom:0}
+  .habits .chk{width:22px;height:22px;border:1.5px solid var(--line);border-radius:7px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:all var(--t);cursor:pointer}
+  .habits .chk.done{background:var(--accent);border-color:var(--accent)}
+  .habits .chk.done::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+  .habits .nm{flex:1}
+  .habits .nm.done{color:var(--mute);text-decoration:line-through}
+  .habits .streak{color:var(--mute);font-size:13px}
+
+  .mini-funnel{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  .mini-funnel .step{background:var(--bg-3);padding:10px;border-radius:var(--radius-sm);text-align:center}
+  .mini-funnel .step .v{font-size:20px;font-weight:700}
+  .mini-funnel .step .l{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+
+  /* PIPELINE */
+  .pipe-toolbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .kanban{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+  .kanban::-webkit-scrollbar{height:8px}
+  .kanban::-webkit-scrollbar-thumb{background:var(--bg-3);border-radius:4px}
+  .col{min-width:260px;width:260px;background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius);padding:12px;scroll-snap-align:start;display:flex;flex-direction:column;max-height:75vh}
+  .col h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+  .col h3 .count{background:var(--bg-3);color:var(--txt);padding:2px 8px;border-radius:999px;font-size:11px}
+  .col .add{margin-bottom:8px;font-size:13px;color:var(--mute);padding:8px;border:1px dashed var(--line);border-radius:var(--radius-sm);text-align:center;cursor:pointer;transition:all var(--t)}
+  .col .add:hover{color:var(--accent);border-color:var(--accent)}
+  .col .cards{overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px}
+  .lead{background:var(--bg-3);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px;cursor:grab;transition:border-color var(--t),transform var(--t)}
+  .lead:hover{border-color:var(--accent)}
+  .lead.dragging{opacity:.4}
+  .lead.overdue{border-color:var(--danger);box-shadow:0 0 0 1px rgba(255,92,92,.3)}
+  .lead .nm{font-weight:600;margin-bottom:4px}
+  .lead .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px}
+  .lead .val{color:var(--accent);font-weight:600}
+  .lead .tag{display:inline-block;font-size:11px;color:var(--mute);padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.04);margin-right:4px}
+  .col.drop-target{background:var(--accent-soft);border-color:var(--accent)}
+
+  /* MODAL */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:100;animation:fade .2s ease}
+  .modal-backdrop.open{display:flex}
+  .modal{background:var(--bg-2);border:1px solid var(--line);border-top-left-radius:18px;border-top-right-radius:18px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;padding:20px;animation:slideUp .25s ease}
+  @keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+  @media(min-width:640px){
+    .modal-backdrop{align-items:center}
+    .modal{border-radius:18px}
+  }
+  .modal h3{margin:0 0 16px;font-size:18px}
+  .field{margin-bottom:12px}
+  .field label{display:block;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+  .actions{display:flex;gap:8px;margin-top:18px;justify-content:flex-end;flex-wrap:wrap}
+
+  /* placeholder views */
+  .stub{text-align:center;padding:60px 20px;color:var(--mute)}
+  .stub .ico{font-size:40px;color:var(--accent);margin-bottom:10px}
+
+  /* config panel */
+  .config-section{margin-bottom:20px}
+  .config-section h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+
+  /* RECEITA */
+  .mei-banner{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--radius);background:var(--bg-2);border:1px solid var(--line);margin-bottom:14px}
+  .mei-banner.warn{border-color:rgba(255,197,108,.4);background:rgba(255,197,108,.06)}
+  .mei-banner.danger{border-color:rgba(255,92,92,.4);background:rgba(255,92,92,.06)}
+  .mei-banner .dot-ind{width:10px;height:10px;border-radius:50%;background:var(--ok);flex-shrink:0}
+  .mei-banner.warn .dot-ind{background:var(--warn)}
+  .mei-banner.danger .dot-ind{background:var(--danger)}
+  .mei-banner .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+  .mei-banner .big{font-size:18px;font-weight:700}
+  .mei-banner .bar{height:6px;background:var(--bg-3);border-radius:3px;overflow:hidden;margin-top:6px}
+  .mei-banner .bar > div{height:100%;background:var(--ok);transition:width .4s ease}
+  .mei-banner.warn .bar > div{background:var(--warn)}
+  .mei-banner.danger .bar > div{background:var(--danger)}
+
+  .rev-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .rev-form .full{grid-column:1/-1}
+  @media(max-width:520px){.rev-form{grid-template-columns:1fr}}
+
+  .rev-list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .rev-list li:last-child{border-bottom:0}
+  .rev-list .nm{font-weight:600}
+  .rev-list .meta{color:var(--mute);font-size:12px}
+  .rev-list .val{font-weight:700;color:var(--accent)}
+  .rev-list .del{color:var(--mute);font-size:18px;line-height:1}
+  .rev-list .del:hover{color:var(--danger)}
+
+  .chart-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+  @media(max-width:680px){.chart-grid{grid-template-columns:1fr}}
+  .chart-box{position:relative;height:220px}
+
+  /* PROJETOS */
+  .proj{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:10px;transition:border-color var(--t)}
+  .proj.alert{border-color:rgba(255,92,92,.4)}
+  .proj .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .proj .nm{font-weight:700;font-size:16px}
+  .proj .sub{color:var(--mute);font-size:12px;margin-top:2px}
+  .proj .val{color:var(--accent);font-weight:700;font-size:15px}
+  .proj .progress{margin-top:10px}
+  .proj .progress .track{height:6px;background:var(--bg-3);border-radius:3px;overflow:hidden}
+  .proj .progress .fill{height:100%;background:var(--accent);transition:width .4s}
+  .proj .progress .meta{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;margin-top:6px}
+  .proj .pays{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .proj .deliv{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .proj .deliv .item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);cursor:pointer}
+  .proj .deliv .item.done{color:var(--txt);text-decoration:line-through}
+  .proj .deliv .chk{width:16px;height:16px;border:1.5px solid var(--line);border-radius:5px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  .proj .deliv .chk.done{background:var(--accent);border-color:var(--accent)}
+  .proj .deliv .chk.done::after{content:"";width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+
+  /* REVISÃO */
+  .phase{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:10px}
+  .phase .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .phase .nm{font-weight:700;font-size:16px}
+  .phase .nm .pill{margin-left:8px;vertical-align:middle}
+  .phase .goal{color:var(--mute);font-size:13px}
+  .phase .progress{height:6px;background:var(--bg-3);border-radius:3px;overflow:hidden;margin-bottom:10px}
+  .phase .progress > div{height:100%;background:var(--accent);transition:width .4s}
+  .phase .mlist{display:flex;flex-direction:column;gap:4px}
+  .phase .ml{display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer;font-size:14px}
+  .phase .ml.done{color:var(--mute);text-decoration:line-through}
+  .phase .ml .chk{width:18px;height:18px;border:1.5px solid var(--line);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  .phase .ml .chk.done{background:var(--accent);border-color:var(--accent)}
+  .phase .ml .chk.done::after{content:"";width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+  .phase .ml .del{margin-left:auto;color:var(--mute);font-size:16px;opacity:0;transition:opacity var(--t)}
+  .phase .ml:hover .del{opacity:.7}
+  .phase .add{display:flex;gap:6px;margin-top:8px}
+
+  .review-hist .item{padding:10px 0;border-bottom:1px solid var(--line)}
+  .review-hist .item:last-child{border-bottom:0}
+  .review-hist .when{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  .review-hist .row-mini{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;font-size:13px}
+  .review-hist .row-mini b{color:var(--accent)}
+
+  /* CALCULADORA / SCRIPTS */
+  .calc-bar{display:flex;align-items:center;gap:8px;padding:14px;background:var(--bg-3);border-radius:var(--radius-sm);margin-bottom:10px}
+  .calc-bar .floor{color:var(--mute);font-size:13px}
+  .calc-bar .mid{font-size:22px;font-weight:700;color:var(--accent)}
+  .calc-bar .range{font-family:'Instrument Serif',serif;font-style:italic;color:var(--mute)}
+
+  .script{background:var(--bg-3);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px}
+  .script .nm{font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+  .script .body{white-space:pre-wrap;font-size:13px;color:var(--mute);line-height:1.5;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .script .actions{margin-top:8px;display:flex;gap:6px}
+  .copy-flash{animation:flash .6s ease}
+  @keyframes flash{0%{background:var(--accent);color:#fff}100%{background:var(--bg-3);color:var(--txt)}}
+
+  /* responsive */
+  @media(min-width:780px){
+    .kanban{display:grid;grid-template-columns:repeat(6,1fr);overflow:visible}
+    .col{min-width:auto;width:auto;max-height:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">MEZZETTI<sup>4096</sup><span class="dot">·</span><span class="label">painel</span></div>
+  <div class="grow"></div>
+  <button class="icon-btn" id="btn-config" title="Configurações">⚙</button>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="hoje" class="active">Hoje</button>
+  <button data-tab="pipeline">Pipeline</button>
+  <button data-tab="projetos">Projetos</button>
+  <button data-tab="receita">$</button>
+  <button data-tab="revisao">Revisão</button>
+</nav>
+
+<main>
+
+<!-- HOJE -->
+<section class="view active" id="view-hoje">
+  <div id="alerts" class="alerts"></div>
+
+  <div class="card ring-wrap">
+    <div class="ring">
+      <svg viewBox="0 0 240 240" width="240" height="240">
+        <circle class="track" cx="120" cy="120" r="105"></circle>
+        <circle class="fill" id="ring-fill" cx="120" cy="120" r="105" stroke-dasharray="659.7" stroke-dashoffset="659.7"></circle>
+      </svg>
+      <div class="center">
+        <div class="big" id="ring-value">R$ 0</div>
+        <div class="sub">de R$ 1.000 hoje</div>
+        <div class="goal serif" id="ring-pct">0%</div>
+      </div>
+    </div>
+
+    <div class="month-bar" style="width:100%;max-width:380px">
+      <div class="track"><div class="fill" id="month-fill" style="width:0%"></div></div>
+      <div class="meta">
+        <span id="month-value">R$ 0 de R$ 30.000</span>
+        <span class="serif" id="month-days"></span>
+      </div>
+    </div>
+
+    <div class="day-quote">
+      <span class="serif em" id="day-line"></span>
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat"><div class="label">follow-ups hoje</div><div class="val" id="stat-fu">0</div></div>
+    <div class="stat"><div class="label">atrasados</div><div class="val" id="stat-overdue">0</div></div>
+    <div class="stat"><div class="label">streak</div><div class="val" id="stat-streak">0</div></div>
+  </div>
+
+  <h2 class="title">Hoje preciso falar com</h2>
+  <div class="card">
+    <ul class="followups" id="followup-list"></ul>
+  </div>
+
+  <h2 class="title">Hábitos do dia</h2>
+  <div class="card">
+    <ul class="habits" id="habit-list"></ul>
+  </div>
+
+  <h2 class="title">Funil da semana</h2>
+  <div class="card">
+    <div class="mini-funnel" id="mini-funnel"></div>
+    <div class="mute" style="font-size:12px;margin-top:10px" id="funnel-rates"></div>
+  </div>
+</section>
+
+<!-- PIPELINE -->
+<section class="view" id="view-pipeline">
+  <div class="pipe-toolbar">
+    <button class="btn primary" id="btn-new-lead">+ novo lead</button>
+    <button class="btn ghost" id="btn-funnel">Ver funil</button>
+    <button class="btn ghost" id="btn-origins">Origem dos leads</button>
+  </div>
+  <div class="kanban" id="kanban"></div>
+</section>
+
+<!-- PROJETOS -->
+<section class="view" id="view-projetos">
+  <div class="pipe-toolbar">
+    <button class="btn primary" id="btn-new-proj">+ novo projeto</button>
+    <span class="mute serif" id="proj-summary"></span>
+  </div>
+  <div id="proj-list"></div>
+</section>
+
+<!-- RECEITA -->
+<section class="view" id="view-receita">
+  <div class="mei-banner" id="mei-banner">
+    <div class="dot-ind"></div>
+    <div class="grow">
+      <div class="label">faturamento do ano · teto MEI R$ 81.000</div>
+      <div class="big" id="mei-text">R$ 0</div>
+      <div class="bar"><div id="mei-bar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <h2 class="title">Lançar entrada</h2>
+  <div class="card">
+    <div class="rev-form">
+      <div class="field"><label>Cliente</label><input id="rv-client" placeholder="nome do cliente"></div>
+      <div class="field"><label>Valor (R$)</label><input id="rv-value" type="number" placeholder="0"></div>
+      <div class="field"><label>Tipo</label><select id="rv-type">
+        <option value="projeto">projeto</option>
+        <option value="retainer">retainer</option>
+        <option value="freelance">freelance</option>
+      </select></div>
+      <div class="field"><label>Data</label><input id="rv-date" type="date"></div>
+      <div class="full">
+        <button class="btn primary" id="btn-add-rev" style="width:100%">lançar</button>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="title">No mês</h2>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:8px">
+      <div>
+        <div class="mute" style="font-size:12px;text-transform:uppercase;letter-spacing:.08em">total mês</div>
+        <div style="font-size:28px;font-weight:700" id="rv-month-total">R$ 0</div>
+      </div>
+      <div style="text-align:right">
+        <div class="mute" style="font-size:12px;text-transform:uppercase;letter-spacing:.08em">reserva fiscal (<span id="rv-pct">20</span>%)</div>
+        <div class="serif" style="font-size:20px;color:var(--warn)" id="rv-reserve">R$ 0</div>
+      </div>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-box"><canvas id="chart-week"></canvas></div>
+      <div class="chart-box"><canvas id="chart-type"></canvas></div>
+    </div>
+  </div>
+
+  <h2 class="title">Últimas entradas</h2>
+  <div class="card">
+    <ul class="rev-list" id="rv-list"></ul>
+  </div>
+</section>
+
+<!-- REVISAO -->
+<section class="view" id="view-revisao">
+  <h2 class="title">Ritual de sexta</h2>
+  <div class="card">
+    <div class="mute" style="font-size:13px;margin-bottom:10px" id="rv-week-range"></div>
+    <div class="field">
+      <label>Bati a meta da semana?</label>
+      <select id="rv-hit">
+        <option value="">—</option>
+        <option value="sim">sim, cheguei lá</option>
+        <option value="parcial">parcial</option>
+        <option value="nao">não bati</option>
+      </select>
+    </div>
+    <div class="field"><label>Qual canal trouxe cliente?</label><input id="rv-channel" placeholder="indicação, Instagram, Workana..."></div>
+    <div class="field"><label>O que travou?</label><textarea id="rv-blocker" rows="2"></textarea></div>
+    <div class="field"><label>Ajuste pra próxima semana</label><textarea id="rv-adjust" rows="2"></textarea></div>
+    <button class="btn primary" id="btn-save-review" style="width:100%">salvar revisão</button>
+  </div>
+
+  <h2 class="title">Roadmap</h2>
+  <div id="phases"></div>
+
+  <h2 class="title">Histórico</h2>
+  <div class="card review-hist" id="review-hist"></div>
+</section>
+
+</main>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<script>
+/* ============================================================
+   PERSISTÊNCIA — IndexedDB com fallback localStorage
+   ============================================================ */
+const DB_NAME = 'mezzetti-painel';
+const DB_VERSION = 2;
+const STORES = ['revenue','leads','habits','habitLog','milestones','reviews','config','projects'];
+
+let db;
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      STORES.forEach(s=>{
+        if(!d.objectStoreNames.contains(s)){
+          d.createObjectStore(s,{keyPath:'id'});
+        }
+      });
+    };
+    req.onsuccess = e => { db = e.target.result; resolve(db); };
+    req.onerror = e => reject(e);
+  });
+}
+
+function tx(store, mode='readonly'){
+  return db.transaction(store, mode).objectStore(store);
+}
+function dbAll(store){
+  return new Promise(r=>{
+    const req = tx(store).getAll();
+    req.onsuccess = ()=> r(req.result || []);
+  });
+}
+function dbGet(store, id){
+  return new Promise(r=>{
+    const req = tx(store).get(id);
+    req.onsuccess = ()=> r(req.result);
+  });
+}
+function dbPut(store, val){
+  return new Promise(r=>{
+    const req = tx(store,'readwrite').put(val);
+    req.onsuccess = ()=> r(val);
+  });
+}
+function dbDel(store, id){
+  return new Promise(r=>{
+    const req = tx(store,'readwrite').delete(id);
+    req.onsuccess = ()=> r();
+  });
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function todayISO(){ const d = new Date(); return d.toISOString().slice(0,10); }
+function fmtBRL(n){ return 'R$ ' + (n||0).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0}); }
+function daysBetween(a,b){ return Math.round((new Date(b) - new Date(a)) / 86400000); }
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const state = {
+  leads: [],
+  revenue: [],
+  habits: [],
+  habitLog: [], // {id, habitId, date}
+  projects: [],
+  milestones: [],
+  reviews: [],
+  config: {
+    dailyGoal: 1000,
+    monthGoal: 30000,
+    cadence: [1,3,7,14],
+    pricingFloors: {},
+    reservePct: 20,
+  }
+};
+
+const REVENUE_TYPES = ['projeto','retainer','freelance'];
+const TYPE_COLORS = {projeto:'#7C6CFF', retainer:'#7CE0A7', freelance:'#FFC56C'};
+const MEI_CAP = 81000;
+
+const STAGES = [
+  {id:'novo', name:'Lead novo'},
+  {id:'contatado', name:'Contatado'},
+  {id:'respondeu', name:'Respondeu'},
+  {id:'proposta', name:'Proposta'},
+  {id:'fechado', name:'Fechado'},
+  {id:'perdido', name:'Perdido'},
+];
+
+const DEFAULT_HABITS = [
+  {id:uid(), name:'30 contatos de prospecção', order:0},
+  {id:uid(), name:'10 propostas em marketplace', order:1},
+  {id:uid(), name:'1 case novo / portfólio', order:2},
+  {id:uid(), name:'Follow-up dos leads quentes', order:3},
+];
+
+const DEFAULT_MILESTONES = [
+  {id:uid(), phase:1, name:'5 cases sólidos no portfólio', done:false, order:0},
+  {id:uid(), phase:1, name:'Primeiros R$5.000 no mês', done:false, order:1},
+  {id:uid(), phase:1, name:'Pipeline com 20+ leads', done:false, order:2},
+  {id:uid(), phase:2, name:'R$15.000/mês recorrente', done:false, order:0},
+  {id:uid(), phase:2, name:'2 retainers fixos fechados', done:false, order:1},
+  {id:uid(), phase:2, name:'Site Mezzetti⁴⁰⁹⁶ refinado', done:false, order:2},
+  {id:uid(), phase:3, name:'R$30.000/mês batido', done:false, order:0},
+  {id:uid(), phase:3, name:'Migrar MEI → ME', done:false, order:1},
+  {id:uid(), phase:3, name:'Contratar primeiro apoio', done:false, order:2},
+];
+
+const PHASE_INFO = {
+  1: {label:'Fase 1', range:'0-30 dias', goal:'R$ 5.000/mês'},
+  2: {label:'Fase 2', range:'30-90 dias', goal:'R$ 15.000/mês'},
+  3: {label:'Fase 3', range:'90-180 dias', goal:'R$ 30.000/mês'},
+};
+
+const DEFAULT_PRICING = {
+  'landing':       {floor: 2500, mid: 4500, ceiling: 8000},
+  'site institucional': {floor: 4500, mid: 8000, ceiling: 15000},
+  'identidade visual': {floor: 3500, mid: 6500, ceiling: 12000},
+  'retainer mensal': {floor: 2500, mid: 4500, ceiling: 9000},
+  'freelance pontual': {floor: 800, mid: 1500, ceiling: 3500},
+};
+
+const DEFAULT_SCRIPTS = [
+  {id:uid(), name:'Abordagem · Instagram/WhatsApp', category:'abordagem', body:'Oi [nome], passei pelo perfil/site da [empresa] e achei o trabalho de vocês muito legal. Sou designer e ajudo negócios como o seu a [resultado: aumentar conversão / ter presença digital coerente]. Topa eu te mandar 2-3 ideias rápidas do que eu faria por aí?'},
+  {id:uid(), name:'Follow-up 1 (dia 3)', category:'followup', body:'Oi [nome], passando pra confirmar que minha mensagem chegou. Sem pressão — só quero saber se faz sentido a gente conversar 15 min essa semana.'},
+  {id:uid(), name:'Follow-up 2 (dia 7)', category:'followup', body:'Oi [nome], última pra não te encher. Se não for o momento, sem problema — me diz e eu retomo daqui 30 dias. Se for, te mando proposta hoje mesmo.'},
+  {id:uid(), name:'Objeção · "tá caro"', category:'objecao', body:'Entendo. O investimento reflete [o que está incluído: estratégia, 3 rodadas, sistema escalável...]. Posso te mostrar um cenário enxuto que entrega o essencial agora e a gente evolui em fase 2 — assim você não compromete tudo de uma vez.'},
+  {id:uid(), name:'Objeção · "vou pensar"', category:'objecao', body:'Claro. Pra eu te ajudar a pensar: o que mais te trava no momento — o valor, o prazo, ou a clareza sobre o que entra? Resolvo o ponto certo.'},
+  {id:uid(), name:'Cases (links)', category:'cases', body:'Casos recentes:\n· Barbearia [link]\n· Odonto [link]\n· Café [link]\n\nMe diz qual é mais parecido com o seu cenário que eu te conto a bastidor.'},
+];
+
+async function loadState(){
+  state.leads = await dbAll('leads');
+  state.revenue = await dbAll('revenue');
+  state.habits = await dbAll('habits');
+  state.habitLog = await dbAll('habitLog');
+  state.projects = await dbAll('projects');
+  state.milestones = await dbAll('milestones');
+  state.reviews = await dbAll('reviews');
+
+  const cfg = await dbGet('config','main');
+  if(cfg) state.config = {...state.config, ...cfg};
+
+  if(state.habits.length === 0){
+    for(const h of DEFAULT_HABITS){ await dbPut('habits', h); }
+    state.habits = DEFAULT_HABITS;
+  }
+  if(state.milestones.length === 0){
+    for(const m of DEFAULT_MILESTONES){ await dbPut('milestones', m); }
+    state.milestones = DEFAULT_MILESTONES;
+  }
+  if(!state.config.pricing){
+    state.config.pricing = DEFAULT_PRICING;
+  }
+  if(!state.config.scripts){
+    state.config.scripts = DEFAULT_SCRIPTS;
+  }
+  await dbPut('config', {id:'main', ...state.config});
+}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+document.querySelectorAll('nav.tabs button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('section.view').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('view-'+b.dataset.tab).classList.add('active');
+    if(b.dataset.tab==='pipeline') renderKanban();
+    if(b.dataset.tab==='receita'){ renderReceita(); document.getElementById('rv-date').value = todayISO(); }
+    if(b.dataset.tab==='projetos') renderProjetos();
+    if(b.dataset.tab==='revisao') renderRevisao();
+  });
+});
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+const modal = document.getElementById('modal');
+const modalBody = document.getElementById('modal-body');
+function openModal(html){ modalBody.innerHTML = html; modal.classList.add('open'); }
+function closeModal(){ modal.classList.remove('open'); }
+modal.addEventListener('click', e=>{ if(e.target===modal) closeModal(); });
+
+/* ============================================================
+   HOJE
+   ============================================================ */
+function todayRevenue(){
+  const t = todayISO();
+  return state.revenue.filter(r=>r.date===t).reduce((s,r)=>s+(+r.value||0),0);
+}
+function monthRevenue(){
+  const ym = todayISO().slice(0,7);
+  return state.revenue.filter(r=>r.date.startsWith(ym)).reduce((s,r)=>s+(+r.value||0),0);
+}
+function followupsToday(){
+  const t = todayISO();
+  return state.leads.filter(l=>l.stage!=='fechado' && l.stage!=='perdido' && l.nextFollowup===t);
+}
+function overdueFollowups(){
+  const t = todayISO();
+  return state.leads.filter(l=>l.stage!=='fechado' && l.stage!=='perdido' && l.nextFollowup && l.nextFollowup<t);
+}
+function habitsDoneToday(){
+  const t = todayISO();
+  return state.habitLog.filter(l=>l.date===t).map(l=>l.habitId);
+}
+function currentStreak(){
+  // Streak global = dias seguidos com TODOS hábitos concluídos
+  if(state.habits.length===0) return 0;
+  let s=0;
+  const d = new Date();
+  while(true){
+    const iso = d.toISOString().slice(0,10);
+    const done = state.habitLog.filter(l=>l.date===iso).map(l=>l.habitId);
+    const allDone = state.habits.every(h=>done.includes(h.id));
+    if(!allDone) break;
+    s++;
+    d.setDate(d.getDate()-1);
+  }
+  return s;
+}
+
+function renderHoje(){
+  const today = todayRevenue();
+  const goal = state.config.dailyGoal;
+  const pct = Math.min(100, (today/goal)*100);
+  const circ = 2*Math.PI*105;
+  document.getElementById('ring-fill').setAttribute('stroke-dasharray', circ);
+  document.getElementById('ring-fill').setAttribute('stroke-dashoffset', circ*(1-pct/100));
+  document.getElementById('ring-value').textContent = fmtBRL(today);
+  document.getElementById('ring-pct').textContent = Math.round(pct)+'% do dia';
+
+  const mr = monthRevenue();
+  const mpct = Math.min(100,(mr/state.config.monthGoal)*100);
+  document.getElementById('month-fill').style.width = mpct+'%';
+  document.getElementById('month-value').textContent = `${fmtBRL(mr)} de ${fmtBRL(state.config.monthGoal)}`;
+  const now = new Date();
+  const lastDay = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+  const left = lastDay - now.getDate();
+  const remaining = Math.max(0, state.config.monthGoal - mr);
+  document.getElementById('month-days').textContent = `${left} dias · faltam ${fmtBRL(remaining)}`;
+
+  const dayNum = now.getDate();
+  document.getElementById('day-line').textContent = `dia ${dayNum} de ${lastDay}. faltam ${fmtBRL(remaining)}.`;
+
+  const fu = followupsToday();
+  const ov = overdueFollowups();
+  document.getElementById('stat-fu').textContent = fu.length;
+  const ovEl = document.getElementById('stat-overdue');
+  ovEl.textContent = ov.length;
+  ovEl.className = 'val' + (ov.length?' danger':'');
+  document.getElementById('stat-streak').textContent = currentStreak() + '🔥';
+
+  // followup list
+  const fuList = document.getElementById('followup-list');
+  const all = [...ov, ...fu];
+  if(all.length===0){
+    fuList.innerHTML = '<li class="mute" style="justify-content:center;color:var(--mute)">nenhum follow-up hoje. <span class="serif">silêncio bom é silêncio raro.</span></li>';
+  } else {
+    fuList.innerHTML = all.map(l=>{
+      const isOv = ov.includes(l);
+      return `<li>
+        <div class="grow">
+          <div class="nm">${l.name}</div>
+          <div class="meta">${l.service||''} ${l.value?'· '+fmtBRL(l.value):''} ${isOv?'<span class="pill danger">atrasado</span>':''}</div>
+        </div>
+        <button class="btn ghost" data-act="fu-done" data-id="${l.id}">feito</button>
+      </li>`;
+    }).join('');
+    fuList.querySelectorAll('[data-act="fu-done"]').forEach(b=>{
+      b.addEventListener('click', ()=> markFollowupDone(b.dataset.id));
+    });
+  }
+
+  // habits
+  const done = habitsDoneToday();
+  const habitList = document.getElementById('habit-list');
+  habitList.innerHTML = state.habits.sort((a,b)=>a.order-b.order).map(h=>{
+    const isDone = done.includes(h.id);
+    return `<li>
+      <div class="chk ${isDone?'done':''}" data-habit="${h.id}"></div>
+      <div class="nm ${isDone?'done':''}">${h.name}</div>
+      <div class="streak">🔥 ${habitStreak(h.id)}</div>
+    </li>`;
+  }).join('');
+  habitList.querySelectorAll('[data-habit]').forEach(el=>{
+    el.addEventListener('click', ()=> toggleHabit(el.dataset.habit));
+  });
+
+  // mini funnel (semana)
+  renderMiniFunnel();
+  renderAlerts();
+}
+
+function habitStreak(habitId){
+  let s=0; const d=new Date();
+  while(true){
+    const iso = d.toISOString().slice(0,10);
+    if(state.habitLog.find(l=>l.habitId===habitId && l.date===iso)){ s++; d.setDate(d.getDate()-1); } else break;
+  }
+  return s;
+}
+
+async function toggleHabit(habitId){
+  const t = todayISO();
+  const existing = state.habitLog.find(l=>l.habitId===habitId && l.date===t);
+  if(existing){
+    await dbDel('habitLog', existing.id);
+    state.habitLog = state.habitLog.filter(l=>l.id!==existing.id);
+  } else {
+    const log = {id:uid(), habitId, date:t};
+    await dbPut('habitLog', log);
+    state.habitLog.push(log);
+  }
+  renderHoje();
+}
+
+async function markFollowupDone(leadId){
+  const lead = state.leads.find(l=>l.id===leadId);
+  if(!lead) return;
+  const cad = state.config.cadence;
+  // próximo passo da cadência: encontra o próximo intervalo > já passado
+  const startDate = lead.lastContact || todayISO();
+  const daysFromStart = daysBetween(startDate, todayISO());
+  const nextInterval = cad.find(d => d > daysFromStart) || cad[cad.length-1] + 7;
+  const next = new Date();
+  next.setDate(next.getDate() + (nextInterval - daysFromStart > 0 ? nextInterval - daysFromStart : 3));
+  lead.nextFollowup = next.toISOString().slice(0,10);
+  lead.lastContact = todayISO();
+  await dbPut('leads', lead);
+  renderHoje();
+}
+
+function renderMiniFunnel(){
+  // últimos 7 dias - estimativa via leads (pass 1: contagem por stage atingida)
+  const f = {contatos:0, respostas:0, propostas:0, fechados:0};
+  const since = new Date(); since.setDate(since.getDate()-7);
+  state.leads.forEach(l=>{
+    const created = new Date(l.createdAt || todayISO());
+    if(created < since) return;
+    f.contatos++;
+    if(['respondeu','proposta','fechado'].includes(l.stage)) f.respostas++;
+    if(['proposta','fechado'].includes(l.stage)) f.propostas++;
+    if(l.stage==='fechado') f.fechados++;
+  });
+  const html = [
+    {l:'Contatos',v:f.contatos},
+    {l:'Respostas',v:f.respostas},
+    {l:'Propostas',v:f.propostas},
+    {l:'Fechados',v:f.fechados},
+  ].map(s=>`<div class="step"><div class="v">${s.v}</div><div class="l">${s.l}</div></div>`).join('');
+  document.getElementById('mini-funnel').innerHTML = html;
+  const r1 = f.contatos? Math.round(f.respostas/f.contatos*100):0;
+  const r2 = f.propostas? Math.round(f.fechados/f.propostas*100):0;
+  document.getElementById('funnel-rates').textContent =
+    `taxa de resposta: ${r1}% · proposta → fechamento: ${r2}%`;
+}
+
+function renderAlerts(){
+  const box = document.getElementById('alerts');
+  const items = [];
+  const ov = overdueFollowups();
+  if(ov.length) items.push({type:'danger', text:`${ov.length} follow-up${ov.length>1?'s':''} atrasado${ov.length>1?'s':''} — abre o pipeline.`});
+  // MEI alert (placeholder até receita ter form completo)
+  const yr = todayISO().slice(0,4);
+  const yearTotal = state.revenue.filter(r=>r.date.startsWith(yr)).reduce((s,r)=>s+(+r.value||0),0);
+  if(yearTotal > 60000) items.push({type:'warn', text:`Faturamento do ano em ${fmtBRL(yearTotal)}. Atenção ao teto MEI (R$ 81.000).`});
+  // projetos: prazo curto / sinal pendente
+  const t = todayISO();
+  const projOverdue = state.projects.filter(p=> p.status!=='entregue' && p.deadline && p.deadline < t);
+  if(projOverdue.length) items.push({type:'danger', text:`${projOverdue.length} projeto${projOverdue.length>1?'s':''} com prazo estourado.`});
+  const projSoon = state.projects.filter(p=> p.status!=='entregue' && p.deadline && p.deadline >= t && daysBetween(t,p.deadline) <= 3);
+  if(projSoon.length) items.push({type:'warn', text:`${projSoon.length} projeto${projSoon.length>1?'s':''} com prazo nos próximos 3 dias.`});
+  const noSinal = state.projects.filter(p=> p.status!=='entregue' && !p.signalReceived);
+  if(noSinal.length) items.push({type:'warn', text:`${noSinal.length} projeto${noSinal.length>1?'s':''} sem sinal recebido.`});
+  box.innerHTML = items.map(i=>`<div class="alert ${i.type}">⚠ ${i.text}</div>`).join('');
+}
+
+/* ============================================================
+   PIPELINE
+   ============================================================ */
+function renderKanban(){
+  const k = document.getElementById('kanban');
+  k.innerHTML = STAGES.map(s=>{
+    const leads = state.leads.filter(l=>l.stage===s.id);
+    return `<div class="col" data-stage="${s.id}">
+      <h3>${s.name}<span class="count">${leads.length}</span></h3>
+      <div class="add" data-new="${s.id}">+ adicionar</div>
+      <div class="cards">
+        ${leads.map(renderLead).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
+  // drag handlers
+  k.querySelectorAll('.lead').forEach(card=>{
+    card.draggable = true;
+    card.addEventListener('dragstart', e=>{
+      card.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', card.dataset.id);
+    });
+    card.addEventListener('dragend', ()=> card.classList.remove('dragging'));
+    card.addEventListener('click', e=>{
+      if(!card.classList.contains('dragging')) openLeadModal(card.dataset.id);
+    });
+  });
+  k.querySelectorAll('.col').forEach(col=>{
+    col.addEventListener('dragover', e=>{e.preventDefault();col.classList.add('drop-target')});
+    col.addEventListener('dragleave', ()=> col.classList.remove('drop-target'));
+    col.addEventListener('drop', async e=>{
+      e.preventDefault();
+      col.classList.remove('drop-target');
+      const id = e.dataTransfer.getData('text/plain');
+      const lead = state.leads.find(l=>l.id===id);
+      if(lead){
+        lead.stage = col.dataset.stage;
+        await dbPut('leads', lead);
+        renderKanban();
+        renderHoje();
+      }
+    });
+  });
+  k.querySelectorAll('[data-new]').forEach(el=>{
+    el.addEventListener('click', ()=> openLeadModal(null, el.dataset.new));
+  });
+}
+
+function renderLead(l){
+  const t = todayISO();
+  const overdue = l.nextFollowup && l.nextFollowup < t && !['fechado','perdido'].includes(l.stage);
+  return `<div class="lead ${overdue?'overdue':''}" data-id="${l.id}">
+    <div class="nm">${l.name}</div>
+    ${l.service?`<span class="tag">${l.service}</span>`:''}
+    ${l.origin?`<span class="tag">${l.origin}</span>`:''}
+    <div class="meta">
+      <span class="val">${l.value?fmtBRL(l.value):'—'}</span>
+      <span>${l.nextFollowup?(overdue?'⚠ ':'→ ')+l.nextFollowup.slice(5):''}</span>
+    </div>
+  </div>`;
+}
+
+function openLeadModal(id, stage){
+  const lead = id ? state.leads.find(l=>l.id===id) : {id:null, name:'', service:'', value:'', stage:stage||'novo', origin:'', nextFollowup:'', notes:''};
+  openModal(`
+    <h3>${id?'Editar lead':'Novo lead'}</h3>
+    <div class="field"><label>Nome</label><input id="f-name" value="${lead.name||''}"></div>
+    <div class="row" style="gap:10px">
+      <div class="field grow"><label>Serviço</label><input id="f-service" placeholder="landing, identidade, retainer..." value="${lead.service||''}"></div>
+      <div class="field grow"><label>Valor estimado</label><input id="f-value" type="number" value="${lead.value||''}"></div>
+    </div>
+    <div class="row" style="gap:10px">
+      <div class="field grow"><label>Etapa</label><select id="f-stage">${STAGES.map(s=>`<option value="${s.id}" ${s.id===lead.stage?'selected':''}>${s.name}</option>`).join('')}</select></div>
+      <div class="field grow"><label>Origem</label><select id="f-origin">
+        ${['','indicação','Instagram','Google','Workana','tráfego pago','outro'].map(o=>`<option value="${o}" ${o===(lead.origin||'')?'selected':''}>${o||'—'}</option>`).join('')}
+      </select></div>
+    </div>
+    <div class="field"><label>Próximo follow-up</label><input id="f-fu" type="date" value="${lead.nextFollowup||''}"></div>
+    <div class="field"><label>Notas</label><textarea id="f-notes" rows="3">${lead.notes||''}</textarea></div>
+    <div class="row" style="gap:8px;margin-bottom:12px">
+      <button class="btn ghost grow" id="f-calc">💰 calcular preço</button>
+      <button class="btn ghost grow" id="f-scripts">✉ scripts</button>
+    </div>
+    <div class="actions">
+      ${id?'<button class="btn danger" id="f-del">excluir</button>':''}
+      <button class="btn ghost" onclick="closeModal()">cancelar</button>
+      <button class="btn primary" id="f-save">salvar</button>
+    </div>
+  `);
+  document.getElementById('f-calc').onclick = ()=> openCalcModal(lead.stage);
+  document.getElementById('f-scripts').onclick = ()=> openScriptsModal(lead.stage);
+  document.getElementById('f-save').onclick = async ()=>{
+    const data = {
+      id: id || uid(),
+      name: document.getElementById('f-name').value.trim(),
+      service: document.getElementById('f-service').value.trim(),
+      value: +document.getElementById('f-value').value || 0,
+      stage: document.getElementById('f-stage').value,
+      origin: document.getElementById('f-origin').value,
+      nextFollowup: document.getElementById('f-fu').value,
+      notes: document.getElementById('f-notes').value,
+      createdAt: lead.createdAt || todayISO(),
+      lastContact: lead.lastContact || null,
+    };
+    if(!data.name) return;
+    await dbPut('leads', data);
+    if(id){
+      const i = state.leads.findIndex(l=>l.id===id);
+      state.leads[i] = data;
+    } else {
+      state.leads.push(data);
+    }
+    closeModal();
+    renderKanban();
+    renderHoje();
+  };
+  if(id){
+    document.getElementById('f-del').onclick = async ()=>{
+      if(!confirm('excluir esse lead?')) return;
+      await dbDel('leads', id);
+      state.leads = state.leads.filter(l=>l.id!==id);
+      closeModal();
+      renderKanban();
+      renderHoje();
+    };
+  }
+}
+
+document.getElementById('btn-new-lead').onclick = ()=> openLeadModal();
+
+document.getElementById('btn-funnel').onclick = ()=>{
+  const f = {contatos:0, respostas:0, propostas:0, fechados:0, perdidos:0};
+  state.leads.forEach(l=>{
+    f.contatos++;
+    if(['respondeu','proposta','fechado'].includes(l.stage)) f.respostas++;
+    if(['proposta','fechado'].includes(l.stage)) f.propostas++;
+    if(l.stage==='fechado') f.fechados++;
+    if(l.stage==='perdido') f.perdidos++;
+  });
+  const r1 = f.contatos? Math.round(f.respostas/f.contatos*100):0;
+  const r2 = f.respostas? Math.round(f.propostas/f.respostas*100):0;
+  const r3 = f.propostas? Math.round(f.fechados/f.propostas*100):0;
+  openModal(`
+    <h3>Funil de conversão (total)</h3>
+    <div class="mini-funnel" style="grid-template-columns:repeat(4,1fr)">
+      <div class="step"><div class="v">${f.contatos}</div><div class="l">Contatos</div></div>
+      <div class="step"><div class="v">${f.respostas}</div><div class="l">Respostas</div></div>
+      <div class="step"><div class="v">${f.propostas}</div><div class="l">Propostas</div></div>
+      <div class="step"><div class="v">${f.fechados}</div><div class="l">Fechados</div></div>
+    </div>
+    <div style="margin-top:18px;display:flex;flex-direction:column;gap:8px">
+      <div class="row"><span class="mute grow">contato → resposta</span><b>${r1}%</b></div>
+      <div class="row"><span class="mute grow">resposta → proposta</span><b>${r2}%</b></div>
+      <div class="row"><span class="mute grow">proposta → fechamento</span><b>${r3}%</b></div>
+      <div class="row"><span class="mute grow">perdidos</span><b>${f.perdidos}</b></div>
+    </div>
+    <p class="serif mute" style="margin-top:18px">${diagnose(r1,r3)}</p>
+    <div class="actions"><button class="btn primary" onclick="closeModal()">fechar</button></div>
+  `);
+};
+
+function diagnose(r1,r3){
+  if(r1<10) return 'Resposta baixa. Problema é a abordagem ou a lista.';
+  if(r3<20) return 'Eles respondem mas não fecham. Trabalhe proposta/preço/objeções.';
+  if(r1>=10 && r3>=30) return 'Funil saudável. Aumente o volume na entrada.';
+  return 'Mais dados pra ler com clareza.';
+}
+
+document.getElementById('btn-origins').onclick = ()=>{
+  const groups = {};
+  state.leads.forEach(l=>{
+    const o = l.origin || 'sem origem';
+    if(!groups[o]) groups[o] = {total:0, fechados:0, valor:0};
+    groups[o].total++;
+    if(l.stage==='fechado'){ groups[o].fechados++; groups[o].valor+= +l.value||0; }
+  });
+  const rows = Object.entries(groups)
+    .sort((a,b)=> b[1].fechados - a[1].fechados)
+    .map(([o,g])=>{
+      const rate = g.total? Math.round(g.fechados/g.total*100):0;
+      return `<tr>
+        <td style="padding:8px 0">${o}</td>
+        <td style="text-align:right">${g.total}</td>
+        <td style="text-align:right">${g.fechados}</td>
+        <td style="text-align:right"><b>${rate}%</b></td>
+        <td style="text-align:right;color:var(--accent)">${fmtBRL(g.valor)}</td>
+      </tr>`;
+    }).join('');
+  openModal(`
+    <h3>Origem dos leads</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:14px">
+      <thead><tr style="color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.06em">
+        <th style="text-align:left;padding:8px 0">Origem</th>
+        <th style="text-align:right">Total</th>
+        <th style="text-align:right">Fechados</th>
+        <th style="text-align:right">Taxa</th>
+        <th style="text-align:right">R$</th>
+      </tr></thead>
+      <tbody>${rows || '<tr><td colspan="5" class="mute" style="text-align:center;padding:20px">sem leads ainda</td></tr>'}</tbody>
+    </table>
+    <p class="serif mute" style="margin-top:18px">dobre o canal que fecha. corte o que só consome tempo.</p>
+    <div class="actions"><button class="btn primary" onclick="closeModal()">fechar</button></div>
+  `);
+};
+
+/* ============================================================
+   CONFIG / EXPORT / IMPORT
+   ============================================================ */
+document.getElementById('btn-config').onclick = ()=>{
+  openModal(`
+    <h3>Configurações</h3>
+
+    <div class="config-section">
+      <h4>Metas</h4>
+      <div class="row" style="gap:10px">
+        <div class="field grow"><label>Meta diária (R$)</label><input id="c-daily" type="number" value="${state.config.dailyGoal}"></div>
+        <div class="field grow"><label>Meta mensal (R$)</label><input id="c-month" type="number" value="${state.config.monthGoal}"></div>
+      </div>
+    </div>
+
+    <div class="config-section">
+      <h4>Cadência de follow-up (dias)</h4>
+      <input id="c-cadence" value="${state.config.cadence.join(',')}" placeholder="1,3,7,14">
+    </div>
+
+    <div class="config-section">
+      <h4>Reserva fiscal (%)</h4>
+      <input id="c-reserve" type="number" value="${state.config.reservePct||20}">
+    </div>
+
+    <div class="config-section">
+      <h4>Hábitos</h4>
+      <div id="c-habits">${state.habits.map(h=>`
+        <div class="row" style="gap:6px;margin-bottom:6px">
+          <input data-hid="${h.id}" value="${h.name}">
+          <button class="btn ghost" data-delh="${h.id}">×</button>
+        </div>`).join('')}</div>
+      <button class="btn ghost" id="c-add-habit" style="margin-top:6px;width:100%">+ novo hábito</button>
+    </div>
+
+    <div class="config-section">
+      <h4>Faixas de preço (piso / meio / teto)</h4>
+      <div id="c-pricing">${Object.entries(state.config.pricing||{}).map(([svc,p])=>`
+        <div class="row" style="gap:6px;margin-bottom:6px;flex-wrap:wrap">
+          <input data-pn="${svc}" value="${svc}" style="flex:2;min-width:120px" placeholder="serviço">
+          <input data-pf="${svc}" type="number" value="${p.floor}" style="flex:1;min-width:70px" placeholder="piso">
+          <input data-pm="${svc}" type="number" value="${p.mid}" style="flex:1;min-width:70px" placeholder="meio">
+          <input data-pc="${svc}" type="number" value="${p.ceiling}" style="flex:1;min-width:70px" placeholder="teto">
+          <button class="btn ghost" data-delp="${svc}">×</button>
+        </div>`).join('')}</div>
+      <button class="btn ghost" id="c-add-price" style="margin-top:6px;width:100%">+ tipo de serviço</button>
+    </div>
+
+    <div class="config-section">
+      <h4>Scripts</h4>
+      <div id="c-scripts">${(state.config.scripts||[]).map(s=>`
+        <div class="row" style="gap:6px;margin-bottom:8px;align-items:flex-start;flex-direction:column">
+          <div class="row" style="gap:6px;width:100%">
+            <input data-sn="${s.id}" value="${s.name}" style="flex:2" placeholder="nome">
+            <select data-sc="${s.id}" style="flex:1">
+              ${['abordagem','followup','objecao','cases'].map(c=>`<option value="${c}" ${c===s.category?'selected':''}>${c}</option>`).join('')}
+            </select>
+            <button class="btn ghost" data-dels="${s.id}">×</button>
+          </div>
+          <textarea data-sb="${s.id}" rows="3" style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:12px">${s.body}</textarea>
+        </div>`).join('')}</div>
+      <button class="btn ghost" id="c-add-script" style="margin-top:6px;width:100%">+ novo script</button>
+    </div>
+
+    <div class="config-section">
+      <h4>Dados</h4>
+      <div class="row" style="gap:8px">
+        <button class="btn ghost grow" id="c-export">Exportar JSON</button>
+        <label class="btn ghost grow" style="cursor:pointer">
+          Importar JSON
+          <input type="file" id="c-import" accept="application/json" style="display:none">
+        </label>
+      </div>
+      <button class="btn danger" id="c-reset" style="margin-top:8px;width:100%">Apagar tudo</button>
+    </div>
+
+    <div class="actions">
+      <button class="btn ghost" onclick="closeModal()">cancelar</button>
+      <button class="btn primary" id="c-save">salvar</button>
+    </div>
+  `);
+
+  // pricing
+  function bindDelPrice(){
+    document.querySelectorAll('[data-delp]').forEach(b=>{ b.onclick = ()=> b.parentElement.remove(); });
+  }
+  bindDelPrice();
+  document.getElementById('c-add-price').onclick = ()=>{
+    const slug = 'serviço-'+uid().slice(0,4);
+    const div = document.createElement('div');
+    div.className='row';
+    div.style.cssText='gap:6px;margin-bottom:6px;flex-wrap:wrap';
+    div.innerHTML = `
+      <input data-pn="${slug}" value="" style="flex:2;min-width:120px" placeholder="serviço">
+      <input data-pf="${slug}" type="number" value="1000" style="flex:1;min-width:70px" placeholder="piso">
+      <input data-pm="${slug}" type="number" value="2000" style="flex:1;min-width:70px" placeholder="meio">
+      <input data-pc="${slug}" type="number" value="4000" style="flex:1;min-width:70px" placeholder="teto">
+      <button class="btn ghost" data-delp="${slug}">×</button>`;
+    document.getElementById('c-pricing').appendChild(div);
+    bindDelPrice();
+    div.querySelector('input').focus();
+  };
+
+  // scripts
+  function bindDelScript(){
+    document.querySelectorAll('[data-dels]').forEach(b=>{
+      b.onclick = ()=> b.closest('.row').parentElement.remove();
+    });
+  }
+  bindDelScript();
+  document.getElementById('c-add-script').onclick = ()=>{
+    const sid = uid();
+    const div = document.createElement('div');
+    div.className='row';
+    div.style.cssText='gap:6px;margin-bottom:8px;align-items:flex-start;flex-direction:column';
+    div.innerHTML = `
+      <div class="row" style="gap:6px;width:100%">
+        <input data-sn="${sid}" value="novo script" style="flex:2" placeholder="nome">
+        <select data-sc="${sid}" style="flex:1">
+          <option value="abordagem">abordagem</option>
+          <option value="followup">followup</option>
+          <option value="objecao">objecao</option>
+          <option value="cases">cases</option>
+        </select>
+        <button class="btn ghost" data-dels="${sid}">×</button>
+      </div>
+      <textarea data-sb="${sid}" rows="3" style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:12px"></textarea>`;
+    document.getElementById('c-scripts').appendChild(div);
+    bindDelScript();
+    div.querySelector('input').focus();
+  };
+
+  document.getElementById('c-add-habit').onclick = ()=>{
+    const div = document.createElement('div');
+    div.className='row';
+    div.style.cssText='gap:6px;margin-bottom:6px';
+    const newId = uid();
+    div.innerHTML = `<input data-hid="${newId}" data-new="1" value="novo hábito"><button class="btn ghost" data-delh="${newId}">×</button>`;
+    document.getElementById('c-habits').appendChild(div);
+    bindDelHabit();
+  };
+  function bindDelHabit(){
+    document.querySelectorAll('[data-delh]').forEach(b=>{
+      b.onclick = ()=> b.parentElement.remove();
+    });
+  }
+  bindDelHabit();
+
+  document.getElementById('c-save').onclick = async ()=>{
+    state.config.dailyGoal = +document.getElementById('c-daily').value || 1000;
+    state.config.monthGoal = +document.getElementById('c-month').value || 30000;
+    state.config.cadence = document.getElementById('c-cadence').value.split(',').map(n=>+n.trim()).filter(n=>n>0);
+    state.config.reservePct = +document.getElementById('c-reserve').value || 20;
+
+    // pricing
+    const newPricing = {};
+    document.querySelectorAll('#c-pricing [data-pn]').forEach(inp=>{
+      const name = inp.value.trim();
+      if(!name) return;
+      const f = +document.querySelector(`#c-pricing [data-pf="${inp.dataset.pn}"]`).value || 0;
+      const m = +document.querySelector(`#c-pricing [data-pm="${inp.dataset.pn}"]`).value || 0;
+      const c = +document.querySelector(`#c-pricing [data-pc="${inp.dataset.pn}"]`).value || 0;
+      newPricing[name] = {floor:f, mid:m, ceiling:c};
+    });
+    state.config.pricing = newPricing;
+
+    // scripts
+    const newScripts = [];
+    document.querySelectorAll('#c-scripts [data-sn]').forEach(inp=>{
+      const id = inp.dataset.sn;
+      const name = inp.value.trim();
+      const cat = document.querySelector(`#c-scripts [data-sc="${id}"]`).value;
+      const body = document.querySelector(`#c-scripts [data-sb="${id}"]`).value;
+      if(name) newScripts.push({id, name, category:cat, body});
+    });
+    state.config.scripts = newScripts;
+
+    await dbPut('config', {id:'main', ...state.config});
+
+    // habits
+    const newHabits = [];
+    document.querySelectorAll('#c-habits [data-hid]').forEach((inp,i)=>{
+      newHabits.push({id:inp.dataset.hid, name:inp.value.trim() || 'sem nome', order:i});
+    });
+    // delete missing
+    for(const h of state.habits){
+      if(!newHabits.find(n=>n.id===h.id)) await dbDel('habits', h.id);
+    }
+    for(const h of newHabits){ await dbPut('habits', h); }
+    state.habits = newHabits;
+
+    closeModal();
+    renderHoje();
+  };
+
+  document.getElementById('c-export').onclick = async ()=>{
+    const data = {};
+    for(const s of STORES){ data[s] = await dbAll(s); }
+    const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `mezzetti-painel-${todayISO()}.json`;
+    a.click();
+  };
+
+  document.getElementById('c-import').onchange = async e=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    if(!confirm('substituir todos os dados pelo conteúdo desse arquivo?')) return;
+    const txt = await file.text();
+    const data = JSON.parse(txt);
+    for(const s of STORES){
+      const cur = await dbAll(s);
+      for(const x of cur){ await dbDel(s, x.id); }
+      if(data[s]) for(const x of data[s]){ await dbPut(s, x); }
+    }
+    await loadState();
+    closeModal();
+    renderHoje();
+    renderKanban();
+  };
+
+  document.getElementById('c-reset').onclick = async ()=>{
+    if(!confirm('apagar TUDO? isso não tem volta.')) return;
+    for(const s of STORES){
+      const cur = await dbAll(s);
+      for(const x of cur){ await dbDel(s, x.id); }
+    }
+    await loadState();
+    closeModal();
+    renderHoje();
+    renderKanban();
+  };
+};
+
+/* ============================================================
+   RECEITA
+   ============================================================ */
+let chartWeek, chartType;
+
+function yearRevenue(){
+  const yr = todayISO().slice(0,4);
+  return state.revenue.filter(r=>r.date.startsWith(yr)).reduce((s,r)=>s+(+r.value||0),0);
+}
+
+function renderReceita(){
+  // MEI banner
+  const yt = yearRevenue();
+  const pct = Math.min(100, yt/MEI_CAP*100);
+  const banner = document.getElementById('mei-banner');
+  banner.classList.remove('warn','danger');
+  if(pct >= 90) banner.classList.add('danger');
+  else if(pct >= 70) banner.classList.add('warn');
+  document.getElementById('mei-text').textContent = `${fmtBRL(yt)} (${Math.round(pct)}%)`;
+  document.getElementById('mei-bar').style.width = pct+'%';
+
+  // Mês
+  const mr = monthRevenue();
+  document.getElementById('rv-month-total').textContent = fmtBRL(mr);
+  const reservePct = state.config.reservePct || 20;
+  document.getElementById('rv-pct').textContent = reservePct;
+  document.getElementById('rv-reserve').textContent = fmtBRL(mr * reservePct/100);
+
+  // Lista (últimas 20)
+  const sorted = [...state.revenue].sort((a,b)=> b.date.localeCompare(a.date) || (b.id||'').localeCompare(a.id||''));
+  const list = document.getElementById('rv-list');
+  if(sorted.length===0){
+    list.innerHTML = '<li class="mute" style="justify-content:center">nenhuma entrada ainda. <span class="serif">o primeiro real lançado vale por dez planilhados.</span></li>';
+  } else {
+    list.innerHTML = sorted.slice(0,20).map(r=>`
+      <li>
+        <div class="grow">
+          <div class="nm">${r.client||'—'}</div>
+          <div class="meta">${r.date.slice(5)} · ${r.type}</div>
+        </div>
+        <div class="val">${fmtBRL(r.value)}</div>
+        <button class="del" data-del-rev="${r.id}" title="excluir">×</button>
+      </li>
+    `).join('');
+    list.querySelectorAll('[data-del-rev]').forEach(b=>{
+      b.onclick = async ()=>{
+        if(!confirm('excluir essa entrada?')) return;
+        await dbDel('revenue', b.dataset.delRev);
+        state.revenue = state.revenue.filter(r=>r.id!==b.dataset.delRev);
+        renderReceita();
+        renderHoje();
+      };
+    });
+  }
+
+  drawCharts();
+}
+
+function drawCharts(){
+  if(typeof Chart === 'undefined') return;
+  // weekly (últimas 8 semanas)
+  const weeks = [];
+  for(let i=7;i>=0;i--){
+    const start = new Date(); start.setDate(start.getDate() - start.getDay() - i*7);
+    const end = new Date(start); end.setDate(end.getDate()+7);
+    const a = start.toISOString().slice(0,10);
+    const b = end.toISOString().slice(0,10);
+    const total = state.revenue.filter(r=> r.date>=a && r.date<b).reduce((s,r)=>s+(+r.value||0),0);
+    weeks.push({label:a.slice(5), total});
+  }
+  const wctx = document.getElementById('chart-week');
+  if(!wctx) return;
+  if(chartWeek) chartWeek.destroy();
+  chartWeek = new Chart(wctx, {
+    type:'bar',
+    data:{
+      labels: weeks.map(w=>w.label),
+      datasets:[{data: weeks.map(w=>w.total), backgroundColor:'#7C6CFF', borderRadius:6, maxBarThickness:24}]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, title:{display:true, text:'Faturamento / semana', color:'#8A8A93', font:{size:11}, align:'start'}},
+      scales:{
+        x:{ticks:{color:'#8A8A93',font:{size:10}}, grid:{display:false}},
+        y:{ticks:{color:'#8A8A93',font:{size:10}, callback:v=>'R$'+(v/1000).toFixed(0)+'k'}, grid:{color:'#1C1C22'}}
+      }
+    }
+  });
+
+  // donut por tipo (mês atual)
+  const ym = todayISO().slice(0,7);
+  const byType = {projeto:0, retainer:0, freelance:0};
+  state.revenue.filter(r=>r.date.startsWith(ym)).forEach(r=>{ byType[r.type] = (byType[r.type]||0) + (+r.value||0); });
+  const tctx = document.getElementById('chart-type');
+  if(chartType) chartType.destroy();
+  const total = Object.values(byType).reduce((a,b)=>a+b,0);
+  chartType = new Chart(tctx, {
+    type:'doughnut',
+    data:{
+      labels: Object.keys(byType),
+      datasets:[{data: Object.values(byType), backgroundColor:Object.keys(byType).map(k=>TYPE_COLORS[k]), borderWidth:0}]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:'68%',
+      plugins:{
+        legend:{position:'bottom', labels:{color:'#EDEAE3', font:{size:11}, boxWidth:10, padding:8}},
+        title:{display:true, text: total? `mês · ${fmtBRL(total)}`:'mês · sem dados', color:'#8A8A93', font:{size:11}, align:'start'}
+      }
+    }
+  });
+}
+
+document.getElementById('btn-add-rev').onclick = async ()=>{
+  const client = document.getElementById('rv-client').value.trim();
+  const value = +document.getElementById('rv-value').value || 0;
+  const type = document.getElementById('rv-type').value;
+  const date = document.getElementById('rv-date').value || todayISO();
+  if(!client || !value) return;
+  const entry = {id:uid(), client, value, type, date};
+  await dbPut('revenue', entry);
+  state.revenue.push(entry);
+  document.getElementById('rv-client').value='';
+  document.getElementById('rv-value').value='';
+  renderReceita();
+  renderHoje();
+};
+
+/* ============================================================
+   PROJETOS
+   ============================================================ */
+function renderProjetos(){
+  const list = document.getElementById('proj-list');
+  const ativos = state.projects.filter(p=>p.status!=='entregue');
+  const entregues = state.projects.filter(p=>p.status==='entregue');
+
+  document.getElementById('proj-summary').textContent =
+    `${ativos.length} ativo${ativos.length!==1?'s':''} · ${entregues.length} entregue${entregues.length!==1?'s':''}`;
+
+  const sortFn = (a,b)=>{
+    const da = a.deadline || '9999';
+    const db = b.deadline || '9999';
+    return da.localeCompare(db);
+  };
+  const all = [...ativos.sort(sortFn), ...entregues.sort(sortFn)];
+  if(all.length===0){
+    list.innerHTML = '<div class="stub"><p class="serif">nenhum projeto ainda.</p><p>todo fechamento no pipeline vira projeto aqui.</p></div>';
+    return;
+  }
+  list.innerHTML = all.map(renderProj).join('');
+  list.querySelectorAll('.proj').forEach(el=>{
+    el.querySelector('.head').onclick = ()=> openProjModal(el.dataset.id);
+    el.querySelectorAll('[data-deliv]').forEach(d=>{
+      d.onclick = async (e)=>{
+        e.stopPropagation();
+        const p = state.projects.find(x=>x.id===el.dataset.id);
+        const idx = +d.dataset.deliv;
+        p.deliverables[idx].done = !p.deliverables[idx].done;
+        await dbPut('projects', p);
+        renderProjetos();
+      };
+    });
+  });
+}
+
+function renderProj(p){
+  const t = todayISO();
+  const overdue = p.deadline && p.deadline < t && p.status!=='entregue';
+  const soon = p.deadline && !overdue && daysBetween(t, p.deadline) <= 3 && p.status!=='entregue';
+  const total = (p.deliverables||[]).length;
+  const done = (p.deliverables||[]).filter(d=>d.done).length;
+  const pct = total? Math.round(done/total*100):0;
+  const sinalOk = p.signalReceived;
+  const saldoOk = p.balanceReceived;
+  const sinalMissing = !sinalOk && p.status!=='entregue';
+
+  const cls = (overdue || sinalMissing) ? 'alert' : '';
+
+  return `<div class="proj ${cls}" data-id="${p.id}">
+    <div class="head">
+      <div class="grow" style="cursor:pointer">
+        <div class="nm">${p.client||'—'}</div>
+        <div class="sub">${p.service||''}${p.deadline?' · prazo '+p.deadline.slice(5):''}${overdue?' <span class="pill danger">atrasado</span>':soon?' <span class="pill warn">em breve</span>':''}${p.status==='entregue'?' <span class="pill ok">entregue</span>':''}</div>
+      </div>
+      <div class="val">${fmtBRL(p.value)}</div>
+    </div>
+    <div class="progress">
+      <div class="track"><div class="fill" style="width:${pct}%"></div></div>
+      <div class="meta"><span>${done}/${total} entregáveis</span><span>${pct}%</span></div>
+    </div>
+    <div class="pays">
+      <span class="pill ${sinalOk?'ok':'danger'}">${sinalOk?'✓':'✗'} sinal</span>
+      <span class="pill ${saldoOk?'ok':''}">${saldoOk?'✓':'·'} saldo</span>
+    </div>
+    ${total?`<div class="deliv">${p.deliverables.map((d,i)=>`
+      <div class="item ${d.done?'done':''}" data-deliv="${i}">
+        <span class="chk ${d.done?'done':''}"></span>${d.name}
+      </div>`).join('')}</div>`:''}
+  </div>`;
+}
+
+function openProjModal(id){
+  const p = id ? state.projects.find(x=>x.id===id) : {id:null, client:'', service:'', value:0, deadline:'', deliverables:[], signalReceived:false, balanceReceived:false, status:'andamento', notes:''};
+  const delivRows = (delivs)=> delivs.map((d,i)=>`
+    <div class="row" style="gap:6px;margin-bottom:6px">
+      <input data-dn="${i}" value="${d.name||''}" placeholder="entregável">
+      <button class="btn ghost" data-deld="${i}">×</button>
+    </div>`).join('');
+
+  openModal(`
+    <h3>${id?'Editar projeto':'Novo projeto'}</h3>
+    <div class="field"><label>Cliente</label><input id="p-client" value="${p.client||''}"></div>
+    <div class="row" style="gap:10px">
+      <div class="field grow"><label>Serviço</label><input id="p-service" value="${p.service||''}"></div>
+      <div class="field grow"><label>Valor (R$)</label><input id="p-value" type="number" value="${p.value||0}"></div>
+    </div>
+    <div class="row" style="gap:10px">
+      <div class="field grow"><label>Prazo</label><input id="p-deadline" type="date" value="${p.deadline||''}"></div>
+      <div class="field grow"><label>Status</label><select id="p-status">
+        <option value="andamento" ${p.status==='andamento'?'selected':''}>andamento</option>
+        <option value="entregue" ${p.status==='entregue'?'selected':''}>entregue</option>
+      </select></div>
+    </div>
+    <div class="row" style="gap:14px;margin-bottom:12px">
+      <label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" id="p-sinal" ${p.signalReceived?'checked':''} style="width:auto"> sinal recebido</label>
+      <label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" id="p-saldo" ${p.balanceReceived?'checked':''} style="width:auto"> saldo recebido</label>
+    </div>
+    <div class="field">
+      <label>Entregáveis</label>
+      <div id="p-delivs">${delivRows(p.deliverables||[])}</div>
+      <button class="btn ghost" id="p-add-deliv" style="margin-top:6px;width:100%">+ entregável</button>
+    </div>
+    <div class="field"><label>Notas</label><textarea id="p-notes" rows="2">${p.notes||''}</textarea></div>
+    <div class="actions">
+      ${id?'<button class="btn danger" id="p-del">excluir</button>':''}
+      <button class="btn ghost" onclick="closeModal()">cancelar</button>
+      <button class="btn primary" id="p-save">salvar</button>
+    </div>
+  `);
+
+  function bindDelivDel(){
+    document.querySelectorAll('[data-deld]').forEach(b=>{
+      b.onclick = ()=> b.parentElement.remove();
+    });
+  }
+  bindDelivDel();
+  document.getElementById('p-add-deliv').onclick = ()=>{
+    const div = document.createElement('div');
+    div.className='row';
+    div.style.cssText='gap:6px;margin-bottom:6px';
+    const idx = document.querySelectorAll('[data-dn]').length;
+    div.innerHTML = `<input data-dn="${idx}" value="" placeholder="entregável"><button class="btn ghost" data-deld="${idx}">×</button>`;
+    document.getElementById('p-delivs').appendChild(div);
+    bindDelivDel();
+    div.querySelector('input').focus();
+  };
+
+  document.getElementById('p-save').onclick = async ()=>{
+    const delivs = [];
+    document.querySelectorAll('#p-delivs [data-dn]').forEach((inp,i)=>{
+      const name = inp.value.trim();
+      if(!name) return;
+      const old = (p.deliverables||[])[+inp.dataset.dn];
+      delivs.push({name, done: old?old.done:false});
+    });
+    const data = {
+      id: id || uid(),
+      client: document.getElementById('p-client').value.trim(),
+      service: document.getElementById('p-service').value.trim(),
+      value: +document.getElementById('p-value').value || 0,
+      deadline: document.getElementById('p-deadline').value,
+      status: document.getElementById('p-status').value,
+      signalReceived: document.getElementById('p-sinal').checked,
+      balanceReceived: document.getElementById('p-saldo').checked,
+      deliverables: delivs,
+      notes: document.getElementById('p-notes').value,
+      createdAt: p.createdAt || todayISO(),
+    };
+    if(!data.client) return;
+    await dbPut('projects', data);
+    if(id){
+      const i = state.projects.findIndex(x=>x.id===id);
+      state.projects[i] = data;
+    } else {
+      state.projects.push(data);
+    }
+    closeModal();
+    renderProjetos();
+    renderHoje();
+  };
+  if(id){
+    document.getElementById('p-del').onclick = async ()=>{
+      if(!confirm('excluir esse projeto?')) return;
+      await dbDel('projects', id);
+      state.projects = state.projects.filter(x=>x.id!==id);
+      closeModal();
+      renderProjetos();
+      renderHoje();
+    };
+  }
+}
+
+document.getElementById('btn-new-proj').onclick = ()=> openProjModal();
+
+/* ============================================================
+   REVISÃO + ROADMAP
+   ============================================================ */
+function weekStart(d=new Date()){
+  const x = new Date(d);
+  const day = x.getDay(); // 0 dom
+  x.setDate(x.getDate() - day);
+  return x.toISOString().slice(0,10);
+}
+function weekEnd(d=new Date()){
+  const x = new Date(d);
+  const day = x.getDay();
+  x.setDate(x.getDate() + (6-day));
+  return x.toISOString().slice(0,10);
+}
+
+function renderRevisao(){
+  const wStart = weekStart();
+  const wEnd = weekEnd();
+  document.getElementById('rv-week-range').textContent = `semana ${wStart.slice(5)} → ${wEnd.slice(5)}`;
+
+  const existing = state.reviews.find(r=>r.weekStart===wStart);
+  document.getElementById('rv-hit').value = existing?.hitGoal || '';
+  document.getElementById('rv-channel').value = existing?.bestChannel || '';
+  document.getElementById('rv-blocker').value = existing?.blocker || '';
+  document.getElementById('rv-adjust').value = existing?.adjustment || '';
+
+  // Roadmap
+  const phasesEl = document.getElementById('phases');
+  phasesEl.innerHTML = [1,2,3].map(p=>{
+    const ms = state.milestones.filter(m=>m.phase===p).sort((a,b)=>a.order-b.order);
+    const done = ms.filter(m=>m.done).length;
+    const pct = ms.length ? Math.round(done/ms.length*100) : 0;
+    const info = PHASE_INFO[p];
+    return `<div class="phase" data-phase="${p}">
+      <div class="head">
+        <div>
+          <div class="nm">${info.label} <span class="pill">${info.range}</span></div>
+          <div class="goal serif">meta · ${info.goal}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:20px;font-weight:700">${pct}%</div>
+          <div class="mute" style="font-size:11px">${done}/${ms.length}</div>
+        </div>
+      </div>
+      <div class="progress"><div style="width:${pct}%"></div></div>
+      <div class="mlist">
+        ${ms.map(m=>`
+          <div class="ml ${m.done?'done':''}" data-ml="${m.id}">
+            <span class="chk ${m.done?'done':''}"></span>
+            <span class="grow">${m.name}</span>
+            <span class="del" data-delm="${m.id}">×</span>
+          </div>`).join('')}
+      </div>
+      <div class="add">
+        <input data-add="${p}" placeholder="+ novo marco" style="flex:1">
+        <button class="btn ghost" data-addbtn="${p}">add</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  phasesEl.querySelectorAll('[data-ml]').forEach(el=>{
+    el.onclick = async (e)=>{
+      if(e.target.dataset.delm) return;
+      const m = state.milestones.find(x=>x.id===el.dataset.ml);
+      m.done = !m.done;
+      await dbPut('milestones', m);
+      renderRevisao();
+    };
+  });
+  phasesEl.querySelectorAll('[data-delm]').forEach(el=>{
+    el.onclick = async (e)=>{
+      e.stopPropagation();
+      if(!confirm('excluir esse marco?')) return;
+      await dbDel('milestones', el.dataset.delm);
+      state.milestones = state.milestones.filter(m=>m.id!==el.dataset.delm);
+      renderRevisao();
+    };
+  });
+  phasesEl.querySelectorAll('[data-addbtn]').forEach(btn=>{
+    btn.onclick = async ()=>{
+      const phase = +btn.dataset.addbtn;
+      const input = phasesEl.querySelector(`[data-add="${phase}"]`);
+      const name = input.value.trim();
+      if(!name) return;
+      const order = state.milestones.filter(m=>m.phase===phase).length;
+      const ms = {id:uid(), phase, name, done:false, order};
+      await dbPut('milestones', ms);
+      state.milestones.push(ms);
+      renderRevisao();
+    };
+  });
+
+  // Histórico
+  const hist = document.getElementById('review-hist');
+  const sorted = [...state.reviews].sort((a,b)=> b.weekStart.localeCompare(a.weekStart));
+  if(sorted.length===0){
+    hist.innerHTML = '<div class="mute" style="text-align:center">nenhuma revisão salva ainda.</div>';
+  } else {
+    hist.innerHTML = sorted.slice(0,12).map(r=>`
+      <div class="item">
+        <div class="when">semana ${r.weekStart.slice(5)} · ${r.hitGoal||'—'}</div>
+        <div class="row-mini">
+          ${r.bestChannel?`<span>canal: <b>${r.bestChannel}</b></span>`:''}
+          ${r.blocker?`<span>travou: ${r.blocker}</span>`:''}
+        </div>
+        ${r.adjustment?`<div class="serif mute" style="margin-top:4px">→ ${r.adjustment}</div>`:''}
+      </div>
+    `).join('');
+  }
+}
+
+document.getElementById('btn-save-review').onclick = async ()=>{
+  const wStart = weekStart();
+  const existing = state.reviews.find(r=>r.weekStart===wStart);
+  const data = {
+    id: existing?.id || uid(),
+    weekStart: wStart,
+    hitGoal: document.getElementById('rv-hit').value,
+    bestChannel: document.getElementById('rv-channel').value.trim(),
+    blocker: document.getElementById('rv-blocker').value.trim(),
+    adjustment: document.getElementById('rv-adjust').value.trim(),
+    createdAt: existing?.createdAt || todayISO(),
+  };
+  await dbPut('reviews', data);
+  if(existing){
+    const i = state.reviews.findIndex(r=>r.id===existing.id);
+    state.reviews[i] = data;
+  } else {
+    state.reviews.push(data);
+  }
+  renderRevisao();
+};
+
+/* ============================================================
+   CALCULADORA DE PREÇO
+   ============================================================ */
+function openCalcModal(){
+  const services = Object.keys(state.config.pricing||{});
+  if(services.length===0){
+    openModal(`<h3>Calculadora</h3><p class="mute">configure faixas de preço no ⚙ primeiro.</p><div class="actions"><button class="btn primary" onclick="closeModal()">ok</button></div>`);
+    return;
+  }
+  openModal(`
+    <h3>Calculadora de preço</h3>
+    <div class="field"><label>Tipo de serviço</label><select id="cl-svc">
+      ${services.map(s=>`<option value="${s}">${s}</option>`).join('')}
+    </select></div>
+    <div class="field"><label>Complexidade</label><select id="cl-cx">
+      <option value="0.85">baixa</option>
+      <option value="1" selected>média</option>
+      <option value="1.3">alta</option>
+      <option value="1.6">altíssima · ego do cliente</option>
+    </select></div>
+    <div class="field"><label>Prazo</label><select id="cl-pz">
+      <option value="1">padrão</option>
+      <option value="1.25">curto · 50% prazo</option>
+      <option value="1.5">urgente · agora pra ontem</option>
+    </select></div>
+    <div id="cl-out"></div>
+    <div class="actions"><button class="btn primary" onclick="closeModal()">fechar</button></div>
+  `);
+  const recalc = ()=>{
+    const svc = document.getElementById('cl-svc').value;
+    const cx = +document.getElementById('cl-cx').value;
+    const pz = +document.getElementById('cl-pz').value;
+    const p = state.config.pricing[svc];
+    const floor = Math.round(p.floor * cx * pz);
+    const mid = Math.round(p.mid * cx * pz);
+    const ceiling = Math.round(p.ceiling * cx * pz);
+    const belowFloor = floor < p.floor;
+    document.getElementById('cl-out').innerHTML = `
+      <div class="calc-bar">
+        <div class="grow">
+          <div class="floor">piso · ${fmtBRL(floor)}</div>
+          <div class="mid">${fmtBRL(mid)}</div>
+          <div class="range">até ${fmtBRL(ceiling)}</div>
+        </div>
+      </div>
+      <p class="serif mute" style="font-size:14px">cobrar abaixo do piso queima a marca e queima você. cobre o meio com confiança.</p>
+    `;
+  };
+  document.getElementById('cl-svc').onchange = recalc;
+  document.getElementById('cl-cx').onchange = recalc;
+  document.getElementById('cl-pz').onchange = recalc;
+  recalc();
+}
+
+/* ============================================================
+   BIBLIOTECA DE SCRIPTS
+   ============================================================ */
+function openScriptsModal(stage){
+  const all = state.config.scripts || [];
+  // sugerir categoria por etapa
+  const suggest = {novo:'abordagem', contatado:'followup', respondeu:'cases', proposta:'objecao'}[stage] || 'all';
+  openModal(`
+    <h3>Scripts</h3>
+    <div class="row" style="gap:6px;margin-bottom:12px;flex-wrap:wrap">
+      <button class="btn ${suggest==='all'?'primary':'ghost'}" data-cat="all">todos</button>
+      <button class="btn ${suggest==='abordagem'?'primary':'ghost'}" data-cat="abordagem">abordagem</button>
+      <button class="btn ${suggest==='followup'?'primary':'ghost'}" data-cat="followup">follow-up</button>
+      <button class="btn ${suggest==='objecao'?'primary':'ghost'}" data-cat="objecao">objeção</button>
+      <button class="btn ${suggest==='cases'?'primary':'ghost'}" data-cat="cases">cases</button>
+    </div>
+    <div id="sc-list"></div>
+    <div class="actions"><button class="btn primary" onclick="closeModal()">fechar</button></div>
+  `);
+  const render = (cat)=>{
+    const filtered = cat==='all' ? all : all.filter(s=>s.category===cat);
+    document.getElementById('sc-list').innerHTML = filtered.length ? filtered.map(s=>`
+      <div class="script">
+        <div class="nm">${s.name}<span class="pill">${s.category||'—'}</span></div>
+        <div class="body">${s.body.replace(/</g,'&lt;')}</div>
+        <div class="actions" style="margin-top:8px;justify-content:flex-start">
+          <button class="btn ghost" data-copy="${s.id}">copiar</button>
+        </div>
+      </div>
+    `).join('') : '<p class="mute" style="text-align:center">nenhum script nessa categoria.</p>';
+    document.querySelectorAll('[data-copy]').forEach(btn=>{
+      btn.onclick = async ()=>{
+        const s = all.find(x=>x.id===btn.dataset.copy);
+        try{ await navigator.clipboard.writeText(s.body); btn.textContent='copiado!'; btn.classList.add('copy-flash'); setTimeout(()=>{btn.textContent='copiar';btn.classList.remove('copy-flash')},1200); }catch(e){ alert('erro ao copiar'); }
+      };
+    });
+  };
+  document.querySelectorAll('[data-cat]').forEach(b=>{
+    b.onclick = ()=>{
+      document.querySelectorAll('[data-cat]').forEach(x=>{x.classList.remove('primary');x.classList.add('ghost');});
+      b.classList.remove('ghost'); b.classList.add('primary');
+      render(b.dataset.cat);
+    };
+  });
+  render(suggest);
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+(async ()=>{
+  await openDB();
+  await loadState();
+  renderHoje();
+})();
+</script>
+</body>
+</html>
